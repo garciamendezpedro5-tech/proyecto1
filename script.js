@@ -2,8 +2,15 @@
 let mascotas = [];
 const $ = (id) => document.getElementById(id);
 const favoritos = new Set();
+const API_BASE_URL = location.hostname === "garciamendezpedro5-tech.github.io"
+  ? "https://mascotasenadopcion.page.gd/api"
+  : "api";
 let mascotaElegida;
 let seguimientoSolicitudes;
+
+function urlApi(url) {
+  return `${API_BASE_URL}/${url.replace(/^api\//, "")}`;
+}
 
 // Protege el contenido dinámico antes de insertarlo en el HTML.
 function escaparHtml(valor) {
@@ -14,11 +21,20 @@ function escaparHtml(valor) {
 
 // Envía una petición y convierte errores del servidor en mensajes legibles.
 async function solicitarApi(url, opciones = {}, mensajeError = "No se pudo completar la operación.") {
-  const respuesta = await fetch(url, opciones).catch(() => {
-    throw new Error("No se pudo conectar con el servidor. Abre el sitio desde http://localhost/Proyecto_Adopta/ y verifica que Apache y MySQL estén activos en XAMPP.");
+  const headers = { ...(opciones.headers || {}) };
+  const token = sessionStorage.getItem("adopta-token");
+  if (token) headers.Authorization = `Bearer ${token}`;
+
+  const respuesta = await fetch(urlApi(url), {
+    ...opciones,
+    headers,
+    credentials: "omit",
+    cache: "no-store"
+  }).catch(() => {
+    throw new Error("No se pudo conectar con el servicio de adopciones. Verifica que el alojamiento esté activo.");
   });
   const datos = await respuesta.json().catch(() => {
-    throw new Error("El servidor no devolvió una respuesta válida. Verifica Apache, MySQL y la conexión a la base de datos.");
+    throw new Error("El servicio de adopciones no devolvió una respuesta válida. Verifica el alojamiento PHP y la conexión a la base de datos.");
   });
   if (!respuesta.ok) throw new Error(datos.error || mensajeError);
   return datos;
@@ -133,7 +149,8 @@ $("loginButton").addEventListener("click", () => {
     sessionStorage.removeItem("usuario");
     clearInterval(seguimientoSolicitudes);
     $("userApplications").hidden = true;
-    fetch("api/usuarios.php?action=logout", { method: "POST" }).catch(console.error);
+    solicitarApi("api/usuarios.php?action=logout", { method: "POST" }).catch(console.error);
+    sessionStorage.removeItem("adopta-token");
     cargarFavoritos();
     mostrarMascotas();
     actualizarSesion();
@@ -176,7 +193,10 @@ async function enviarFormularioUsuario(evento, accion, cuerpo) {
       body: JSON.stringify(cuerpo)
     });
 
-    if (!datos.usuario) throw new Error("El servidor no devolvió los datos de la cuenta.");
+    if (!datos.usuario || typeof datos.token !== "string") {
+      throw new Error("El servicio no devolvió los datos de acceso.");
+    }
+    sessionStorage.setItem("adopta-token", datos.token);
     sessionStorage.setItem("usuario", JSON.stringify(datos.usuario));
     cargarFavoritos(true);
     actualizarSesion();
@@ -343,8 +363,7 @@ function iniciarSeguimientoSolicitudes() {
 async function sincronizarSesionUsuario() {
   try {
     const datos = await solicitarApi("api/usuarios.php?action=sesion", {
-      credentials: "same-origin",
-      cache: "no-store"
+      method: "GET"
     });
     if (datos.usuario) {
       sessionStorage.setItem("usuario", JSON.stringify(datos.usuario));
