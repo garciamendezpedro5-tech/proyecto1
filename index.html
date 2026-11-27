@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hogar de Patitas</title>
+  <link rel="stylesheet" href="estilo.css?v=6">
+</head>
+<body>
+  <div class="top-note">Cada patita merece un hogar. <strong>Adopta, no compres.</strong></div>
+
+  <!-- Navegación principal -->
+  <header>
+    <nav class="nav container">
+      <a class="brand" href="#"><span class="brand-mark">🐾</span> hogar de patitas</a>
+      <div class="nav-actions">
+        <a class="btn btn-light" href="admin.php">Administración</a>
+        <button class="btn btn-light" id="favoritesButton" type="button">Mis favoritos</button>
+        <button class="btn btn-light" id="myApplicationsButton" type="button" hidden>Mis solicitudes</button>
+        <button class="btn btn-light" id="loginButton" type="button">Iniciar sesión</button>
+        <a class="btn btn-primary" href="#adopta">Encontrar compañero</a>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <!-- Presentación y acceso al catálogo -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <div class="eyebrow"><span class="eyebrow-dot"></span> Una familia cambia una vida</div>
+          <h1>Tu próximo mejor amigo te espera.</h1>
+          <p class="hero-copy">Encuentra perros y gatos que buscan un hogar lleno de cariño.</p>
+          <a class="btn btn-primary" href="#adopta">Ver mascotas  </a>
+        </div>
+        <div class="hero-visual"><div class="hero-photo">
+          <img src="https://images.unsplash.com/photo-1543466835-00a7907e9de1?auto=format&fit=crop&w=1100&q=85" alt="Perro feliz">
+        </div></div>
+      </div>
+    </section>
+
+    <!-- Catálogo y filtros -->
+    <section class="adopt-section container" id="adopta">
+      <div class="section-heading">
+        <div><span class="section-kicker">Conoce a tus nuevos amigos</span><h2>Patitas que buscan hogar</h2></div>
+        <button class="btn btn-light" id="clearFilters" type="button">Limpiar filtros</button>
+      </div>
+      <div class="filter-panel"><div class="filter-row">
+        <div class="field search-field"><label for="searchInput">Nombre o raza</label><input id="searchInput" type="search" placeholder="Ej. Luna"></div>
+        <div class="field"><label for="speciesFilter">Animal</label><select id="speciesFilter"><option value="">Todos</option><option>Perro</option><option>Gato</option></select></div>
+        <div class="field"><label for="ageFilter">Edad</label><select id="ageFilter"><option value="">Todas</option><option>Cachorro</option><option>Joven</option><option>Adulto</option></select></div>
+      </div></div>
+      <p id="resultCount" aria-live="polite"></p>
+      <div class="pet-grid" id="petGrid"></div>
+    </section>
+    <!-- Listas personales del usuario -->
+    <section class="adopt-section container favorite-section" id="favoritesSection" hidden>
+      <div class="section-heading">
+        <div><span class="section-kicker">Tus elegidos</span><h2>Mis favoritos</h2><p>Las mascotas que guardaste con el corazón.</p></div>
+      </div>
+      <div class="pet-grid" id="favoritesGrid"></div>
+    </section>
+    <section class="adopt-section container user-applications" id="userApplications" hidden>
+      <div class="section-heading">
+        <div><span class="section-kicker">Seguimiento</span><h2>Mis solicitudes</h2><p>Consulta aquí las actualizaciones de tus solicitudes de adopción.</p></div>
+      </div>
+      <p class="user-notification" id="userNotification" role="status" hidden></p>
+      <div class="application-grid" id="myApplications"></div>
+    </section>
+  </main>
+
+  <!-- Contacto y pie de página -->
+  <footer class="footer" id="footer"><div class="container footer-inner">
+    <a class="brand" href="#"><span class="brand-mark">🐾</span> hogar de patitas</a>
+    <a href="https://wa.me/529932024243?text=Hola%2C%20quiero%20informaci%C3%B3n" target="_blank" rel="noopener noreferrer">Contactar al administrador por WhatsApp</a>
+  </div></footer>
+
+ 
+  <!-- Ventana para iniciar sesión o crear una cuenta -->
+  <div class="modal-backdrop" id="loginModal"><div class="modal auth-modal">
+    <button class="modal-close" type="button" data-close aria-label="Cerrar">×</button>
+    <div class="auth-modal-mark" aria-hidden="true">🐾</div>
+    <h2 id="authTitle">Inicia sesión</h2>
+    <p class="modal-intro" id="authDescription">Entra para consultar el estado de tus solicitudes y guardar tus favoritos.</p>
+    <p class="auth-message" id="authMessage" role="status" hidden></p>
+    <form class="modal-form" id="loginForm">
+      <div class="field"><label for="loginEmail">Correo electrónico</label><input id="loginEmail" type="email" required autocomplete="email" placeholder="correo@ejemplo.com"></div>
+      <div class="field"><label for="loginPassword">Contraseña</label><input id="loginPassword" type="password" required autocomplete="current-password"></div>
+      <button class="btn btn-primary" type="submit">Iniciar sesión</button>
+      <div class="auth-links"><button class="auth-link" id="authToRegister" type="button">Crear cuenta</button></div>
+    </form>
+    <form class="modal-form" id="registerForm" hidden>
+      <div class="field"><label for="registerName">Nombre completo</label><input id="registerName" required maxlength="100" autocomplete="name" placeholder="¿Cómo te llamas?"></div>
+      <div class="field"><label for="registerEmail">Correo electrónico</label><input id="registerEmail" type="email" required maxlength="150" autocomplete="email" placeholder="correo@ejemplo.com"></div>
+      <div class="field"><label for="registerPassword">Contraseña (mínimo 12 caracteres)</label><input id="registerPassword" type="password" required minlength="12" maxlength="200" autocomplete="new-password"></div>
+      <div class="field"><label for="registerPasswordConfirm">Confirma tu contraseña</label><input id="registerPasswordConfirm" type="password" required minlength="12" maxlength="200" autocomplete="new-password"></div>
+      <button class="btn btn-primary" type="submit">Crear cuenta</button>
+      <p class="auth-links"><button class="auth-link" id="authToLoginFromRegister" type="button">Ya tengo una cuenta · Iniciar sesión</button></p>
+    </form>
+  </div></div>
+
+  <!-- Formulario para solicitar una adopción -->
+  <div class="modal-backdrop" id="adoptionModal"><div class="modal">
+    <button class="modal-close" type="button" data-close aria-label="Cerrar">×</button>
+    <h2 id="adoptionTitle">Solicitud de adopción</h2>
+    <form class="modal-form" id="adoptionForm">
+      <div class="field"><label for="phone">Teléfono</label><input id="phone" type="tel" required></div>
+      <div class="field"><label for="motivation">¿Por qué quieres adoptar?</label><textarea id="motivation" required></textarea></div>
+      <button class="btn btn-primary" type="submit">Enviar solicitud</button>
+    </form>
+  </div></div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <!-- Lógica del catálogo, usuarios y solicitudes -->
+  <script src="script.js?v=7"></script>
+</body>
+</html>
